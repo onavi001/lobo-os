@@ -24,6 +24,7 @@ export type MemberStatusRow = {
   current_end_date: string | null; // YYYY-MM-DD
   days_remaining: number | null;
   status: MembershipStatus;
+  email: string | null;
 };
 
 export type MembershipRow = {
@@ -74,4 +75,15 @@ export type AuditRow = {
   changed_by: string | null;
   changed_at: string;
   changes: Record<string, unknown>;
+};
+
+export type ReminderRow = {
+  id: string;
+  member_id: string;
+  channel: "whatsapp" | "correo";
+  end_date: string | null;
+  days_remaining: number | null;
+  message: string;
+  sent_by: string | null;
+  sent_at: string;
 };

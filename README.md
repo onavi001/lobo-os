@@ -22,6 +22,23 @@ Check-in y membresías de LOBO MMA. Next.js (App Router) + Tailwind + Supabase. 
 - **Recepción**: socios, pagos, alertas y entradas del día.
 - Cada alta, edición, pago y resolución de alerta queda a nombre de quien lo hizo (tabla `audit_log`, solo lectura). Se ve en la ficha de cada socio.
 
+## Recordatorios de renovación
+
+En la ficha de cada socio, la sección *Recordatorio de renovación* propone un mensaje según su situación (faltan N días, vence hoy, ya venció) que se puede editar antes de enviar. Cada envío queda registrado con el medio, quién lo envió y cuándo.
+
+- **WhatsApp**: abre WhatsApp (app o WhatsApp Web) en el chat del socio con el mensaje listo; quien atiende solo toca *Enviar*. Sale del WhatsApp que esté abierto en ese dispositivo, así que conviene usar el del gym. Los teléfonos de 10 dígitos se toman como de México (+52).
+- **Correo**: la app lo envía directo desde el Gmail del gym. Configuración (una sola vez):
+  1. En la cuenta de Google del gym, activa la **verificación en dos pasos**.
+  2. Entra a https://myaccount.google.com/apppasswords, crea una contraseña de aplicación (nombre: "LoboOS") y copia las 16 letras.
+  3. En `.env.local` (y en las variables del hosting):
+     ```
+     GMAIL_USER=correo-del-gym@gmail.com
+     GMAIL_APP_PASSWORD=abcd efgh ijkl mnop
+     ```
+  4. Reinicia la app. Gmail permite unos 500 correos al día.
+
+  Si cambias la contraseña de la cuenta de Google, la contraseña de aplicación deja de funcionar y hay que crear otra.
+
 ## Estructura
 
 ```

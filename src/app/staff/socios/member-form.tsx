@@ -33,6 +33,16 @@ export function MemberForm({ member }: { member?: MemberStatusRow }) {
         />
       </Field>
 
+      <Field label="Correo" hint="Opcional. Para enviarle recordatorios.">
+        <input
+          name="email"
+          type="email"
+          defaultValue={v?.email ?? member?.email ?? ""}
+          autoComplete="off"
+          className={inputClass}
+        />
+      </Field>
+
       {member ? (
         <>
           <Field label="Código de socio" hint="4 a 12 letras o números. Cambiarlo invalida su QR anterior.">

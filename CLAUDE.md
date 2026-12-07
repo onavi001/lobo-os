@@ -16,6 +16,7 @@ Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres + Auth). D
 - Los estados (vigente / por vencer / vencida) se calculan a partir de las fechas, no se guardan como campo editable.
 - Zona horaria: America/Mexico_City (cuidar que el check-in no caiga en otro día).
 - Cuentas del staff con dos roles: **admin** (la cuenta dueña del sistema) y **recepción**. Solo el admin crea, restablece y desactiva cuentas, desde la sección *Equipo*. No hay registro público.
+- Recordatorios de renovación **manuales** desde la ficha del socio: WhatsApp abre el chat con el mensaje listo (enlace wa.me, sin API de Meta); el correo se envía desde el Gmail del gym (contraseña de aplicación). Cada envío queda en `reminders` con medio, autor y fecha.
 - Todo cambio a socios, pagos y cuentas queda en `audit_log` a nombre de quien lo hizo; la bitácora la escriben triggers de la base y nadie puede editarla.
 
 ## Regla: administrador del sistema
@@ -40,11 +41,12 @@ Debe existir **siempre al menos un admin activo** (la base de datos lo impide si
 No guardar correos ni datos personales del dueño en el repositorio (es público).
 
 ## Modelo de datos (mínimo)
-- `members`: id, nombre, teléfono, foto (opcional), código de socio / QR, activo
+- `members`: id, nombre, teléfono, correo (opcional), foto (opcional), código de socio / QR, activo
 - `memberships`: member_id, fecha_inicio, fecha_fin, monto, método de pago
 - `checkins`: member_id, timestamp, resultado (`vigente` | `pendiente` | `autorizada_por_recepcion` | `rechazada`), resuelto_por
 - `staff`: user_id (Supabase Auth), nombre, correo, rol (`admin` | `recepcion`), activo, debe_cambiar_contraseña
 - `audit_log`: tabla, registro, acción, quién, cuándo, cambios (antes → después)
+- `reminders`: member_id, medio (`whatsapp` | `correo`), mensaje, días restantes al enviarlo, quién, cuándo
 
 El historial de pagos va en `memberships`; no se sobrescribe la fecha de vencimiento.
 
@@ -64,7 +66,7 @@ El historial de pagos va en `memberships`; no se sobrescribe la fecha de vencimi
 **Acceso:** login solo para staff.
 
 ### Fase 2 (opcional, después)
-Recordatorios por WhatsApp o correo, portal del socio, reportes (asistencia por hora/día, ingresos por mes), planes distintos, clases y horarios.
+Recordatorios **automáticos** (los manuales ya existen), portal del socio, reportes (asistencia por hora/día, ingresos por mes), planes distintos, clases y horarios.
 
 ## Flujo de socio vencido
 1. El socio escanea o teclea su código.

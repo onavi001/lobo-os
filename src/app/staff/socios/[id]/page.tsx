@@ -6,15 +6,19 @@ import { AuditList } from "@/components/audit-list";
 import { CheckinBadge, MembershipBadge } from "@/components/badges";
 import { primaryButtonClass } from "@/components/form";
 import { getStaffNames, requireStaff } from "@/lib/auth";
-import { daysLabel, formatDate, formatDateTime, formatMoney } from "@/lib/format";
+import { emailConfigured } from "@/lib/email";
+import { daysLabel, formatDate, formatDateTime, formatMoney, todayMx } from "@/lib/format";
+import { relativeDay, reminderMessage, whatsappNumber } from "@/lib/reminders";
 import {
   PAYMENT_METHODS,
   type AuditRow,
   type CheckinRow,
   type MemberStatusRow,
   type MembershipRow,
+  type ReminderRow,
 } from "@/types/db";
 import { MemberForm } from "../member-form";
+import { ReminderCard } from "./reminder-card";
 
 export const metadata = { title: "Socio · LOBO MMA" };
 
@@ -38,7 +42,7 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
   if (!UUID.test(id)) notFound();
 
   const { supabase } = await requireStaff();
-  const [memberRes, paymentsRes, checkinsRes] = await Promise.all([
+  const [memberRes, paymentsRes, checkinsRes, remindersRes] = await Promise.all([
     supabase.from("member_status").select("*").eq("id", id).maybeSingle<MemberStatusRow>(),
     supabase
       .from("memberships")
@@ -53,11 +57,19 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
       .order("checked_at", { ascending: false })
       .limit(15)
       .returns<CheckinRow[]>(),
+    supabase
+      .from("reminders")
+      .select("*")
+      .eq("member_id", id)
+      .order("sent_at", { ascending: false })
+      .limit(5)
+      .returns<ReminderRow[]>(),
   ]);
   if (memberRes.error) throw memberRes.error;
   if (!memberRes.data) notFound();
   if (paymentsRes.error) throw paymentsRes.error;
   if (checkinsRes.error) throw checkinsRes.error;
+  if (remindersRes.error) throw remindersRes.error;
 
   const m = memberRes.data;
   const payments = paymentsRes.data;
@@ -75,6 +87,7 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
     getStaffNames(),
   ]);
   if (auditRes.error) throw auditRes.error;
+  const today = todayMx();
   const who = (id: string | null) => (id ? (names.get(id) ?? "Cuenta eliminada") : null);
   const qrSvg = await QRCode.toString(m.member_code, { type: "svg", margin: 1, width: 160 });
   const methodLabel = (v: string) => PAYMENT_METHODS.find((p) => p.value === v)?.label ?? v;
@@ -112,6 +125,39 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
           <p className="text-xs text-muted">Código de socio</p>
         </section>
       </div>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Recordatorio de renovación</h2>
+        <div className="grid gap-4 rounded-2xl border border-line bg-surface p-5 md:grid-cols-[1fr_16rem]">
+          <ReminderCard
+            memberId={m.id}
+            suggestedMessage={reminderMessage(m)}
+            waNumber={whatsappNumber(m.phone)}
+            email={m.email}
+            emailReady={emailConfigured()}
+          />
+          <div className="flex flex-col gap-2 text-sm">
+            <p className="font-semibold text-muted">Últimos recordatorios</p>
+            {remindersRes.data.length === 0 ? (
+              <p className="text-muted">Ninguno todavía.</p>
+            ) : (
+              <ul className="flex flex-col gap-2">
+                {remindersRes.data.map((r) => (
+                  <li key={r.id} title={r.message}>
+                    <span className="font-semibold">
+                      {r.channel === "whatsapp" ? "WhatsApp" : "Correo"}
+                    </span>{" "}
+                    · {relativeDay(r.sent_at, today)}
+                    <span className="block text-muted">
+                      {formatDateTime(r.sent_at)} · {who(r.sent_by) ?? "—"}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">Pagos</h2>
