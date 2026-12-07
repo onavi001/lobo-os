@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { cache, Suspense } from "react";
-import { AutoRefresh } from "@/components/auto-refresh";
+import { LiveCheckins } from "@/components/live-checkins";
 import { CheckinBadge } from "@/components/badges";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/form";
 import { AlertIcon } from "@/components/icons";
@@ -18,7 +18,7 @@ type CheckinWithMember = CheckinRow & {
 export default function ReceptionPage() {
   return (
     <>
-      <AutoRefresh intervalMs={5000} />
+      <LiveCheckins />
       <Suspense fallback={<SectionSkeleton title="Alertas" />}>
         <PendingAlerts />
       </Suspense>

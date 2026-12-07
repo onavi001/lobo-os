@@ -22,6 +22,20 @@ Check-in y membresías de LOBO MMA. Next.js (App Router) + Tailwind + Supabase. 
 - **Recepción**: socios, pagos, alertas y entradas del día.
 - Cada alta, edición, pago y resolución de alerta queda a nombre de quien lo hizo (tabla `audit_log`, solo lectura). Se ve en la ficha de cada socio.
 
+## Publicar en Netlify (plan gratuito)
+
+El plan gratuito de Netlify permite uso comercial, pero tiene un **límite de 300 créditos al mes**; si se acaban, el sitio se pausa hasta el mes siguiente. Por eso el panel de recepción recibe los check-ins por Supabase Realtime en vez de preguntar al servidor cada pocos segundos.
+
+1. Aplica todas las migraciones de `supabase/migrations/` (la `0005` activa Realtime para los check-ins).
+2. En Netlify: *Add new project* → *Import an existing project* → GitHub → este repositorio. La configuración de build sale de `netlify.toml`.
+3. En *Project configuration → Environment variables* agrega (con todos los *scopes*):
+   - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `SUPABASE_SERVICE_ROLE_KEY` (márcala como secreta)
+   - Opcional: `GMAIL_USER`, `GMAIL_APP_PASSWORD`
+4. *Deploy*. Las variables `NEXT_PUBLIC_*` se incrustan al compilar: si las cambias, vuelve a desplegar.
+
+**Cuidar los créditos:** cada despliegue a producción cuesta 15 créditos y cada `git push` a `main` despliega. Agrupa los cambios en pocos *push* al mes y revisa el consumo en Netlify → *Usage*. Las Deploy Previews no consumen créditos.
+
 ## Recordatorios de renovación
 
 En la ficha de cada socio, la sección *Recordatorio de renovación* propone un mensaje según su situación (faltan N días, vence hoy, ya venció) que se puede editar antes de enviar. Cada envío queda registrado con el medio, quién lo envió y cuándo.

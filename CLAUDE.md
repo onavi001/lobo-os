@@ -19,6 +19,11 @@ Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres + Auth). D
 - Recordatorios de renovación **manuales** desde la ficha del socio: WhatsApp abre el chat con el mensaje listo (enlace wa.me, sin API de Meta); el correo se envía desde el Gmail del gym (contraseña de aplicación). Cada envío queda en `reminders` con medio, autor y fecha.
 - Todo cambio a socios, pagos y cuentas queda en `audit_log` a nombre de quien lo hizo; la bitácora la escriben triggers de la base y nadie puede editarla.
 
+## Hosting
+- Netlify, **plan gratuito** (permite uso comercial; el Hobby de Vercel no). Límite duro de 300 créditos/mes: si se agotan, el sitio se pausa.
+- Por eso: nada de *polling* frecuente. El panel de recepción usa Supabase Realtime (`checkins`) con un respaldo cada 60 s. Cualquier pantalla nueva que necesite datos "en vivo" debe usar Realtime, no consultas periódicas.
+- Cada despliegue a producción cuesta 15 créditos: agrupar cambios antes de hacer *push* a `main`.
+
 ## Regla: administrador del sistema
 Debe existir **siempre al menos un admin activo** (la base de datos lo impide si se intenta desactivar al último).
 
