@@ -4,7 +4,7 @@ import { AutoRefresh } from "@/components/auto-refresh";
 import { CheckinBadge } from "@/components/badges";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/form";
 import { AlertIcon } from "@/components/icons";
-import { requireStaff } from "@/lib/auth";
+import { getStaffNames, requireStaff } from "@/lib/auth";
 import { formatTime, todayMx } from "@/lib/format";
 import type { CheckinRow } from "@/types/db";
 import { resolveCheckin } from "./actions";
@@ -101,7 +101,7 @@ async function PendingAlerts() {
 }
 
 async function TodayCheckins() {
-  const checkins = await getTodayCheckins();
+  const [checkins, names] = await Promise.all([getTodayCheckins(), getStaffNames()]);
 
   return (
     <section className="flex flex-col gap-3">
@@ -117,10 +117,15 @@ async function TodayCheckins() {
               <span className="w-20 font-mono text-sm text-muted">{formatTime(c.checked_at)}</span>
               <Link
                 href={`/staff/socios/${c.member_id}`}
-                className="flex-1 font-semibold hover:text-brand"
+                className="min-w-0 flex-1 font-semibold hover:text-brand"
               >
                 {c.members.full_name}
               </Link>
+              {c.resolved_by && (
+                <span className="order-last w-full pl-24 text-sm text-muted sm:order-none sm:w-auto sm:pl-0">
+                  por {names.get(c.resolved_by) ?? "—"}
+                </span>
+              )}
               <CheckinBadge result={c.result} renewed={c.renewal_membership_id !== null} />
             </li>
           ))}

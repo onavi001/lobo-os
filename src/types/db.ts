@@ -35,6 +35,7 @@ export type MembershipRow = {
   payment_method: PaymentMethod;
   notes: string | null;
   created_at: string;
+  created_by: string | null;
 };
 
 export type CheckinRow = {
@@ -44,5 +45,33 @@ export type CheckinRow = {
   result: CheckinResult;
   days_overdue: number | null;
   resolved_at: string | null;
+  resolved_by: string | null;
   renewal_membership_id: string | null;
+};
+
+export type StaffRole = "admin" | "recepcion";
+
+export const STAFF_ROLES: { value: StaffRole; label: string }[] = [
+  { value: "recepcion", label: "Recepción" },
+  { value: "admin", label: "Administrador" },
+];
+
+export type StaffRow = {
+  user_id: string;
+  email: string;
+  full_name: string;
+  role: StaffRole;
+  active: boolean;
+  must_change_password: boolean;
+  created_at: string;
+};
+
+export type AuditRow = {
+  id: number;
+  table_name: "members" | "memberships" | "staff";
+  record_id: string;
+  action: "insert" | "update" | "delete";
+  changed_by: string | null;
+  changed_at: string;
+  changes: Record<string, unknown>;
 };

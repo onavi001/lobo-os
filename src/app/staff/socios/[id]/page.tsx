@@ -2,11 +2,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import QRCode from "qrcode";
 import { Suspense } from "react";
+import { AuditList } from "@/components/audit-list";
 import { CheckinBadge, MembershipBadge } from "@/components/badges";
 import { primaryButtonClass } from "@/components/form";
-import { requireStaff } from "@/lib/auth";
+import { getStaffNames, requireStaff } from "@/lib/auth";
 import { daysLabel, formatDate, formatDateTime, formatMoney } from "@/lib/format";
-import { PAYMENT_METHODS, type CheckinRow, type MemberStatusRow, type MembershipRow } from "@/types/db";
+import {
+  PAYMENT_METHODS,
+  type AuditRow,
+  type CheckinRow,
+  type MemberStatusRow,
+  type MembershipRow,
+} from "@/types/db";
 import { MemberForm } from "../member-form";
 
 export const metadata = { title: "Socio · LOBO MMA" };
@@ -55,6 +62,20 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
   const m = memberRes.data;
   const payments = paymentsRes.data;
   const checkins = checkinsRes.data;
+
+  // Historial: cambios al socio y a sus pagos.
+  const [auditRes, names] = await Promise.all([
+    supabase
+      .from("audit_log")
+      .select("*")
+      .in("record_id", [m.id, ...payments.map((p) => p.id)])
+      .order("changed_at", { ascending: false })
+      .limit(50)
+      .returns<AuditRow[]>(),
+    getStaffNames(),
+  ]);
+  if (auditRes.error) throw auditRes.error;
+  const who = (id: string | null) => (id ? (names.get(id) ?? "Cuenta eliminada") : null);
   const qrSvg = await QRCode.toString(m.member_code, { type: "svg", margin: 1, width: 160 });
   const methodLabel = (v: string) => PAYMENT_METHODS.find((p) => p.value === v)?.label ?? v;
 
@@ -105,7 +126,11 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
                 </span>
                 <span className="text-muted">{methodLabel(p.payment_method)}</span>
                 <span className="w-28 text-right font-semibold">{formatMoney(p.amount)}</span>
-                {p.notes && <span className="w-full text-sm text-muted">{p.notes}</span>}
+                <span className="w-full text-sm text-muted">
+                  {[who(p.created_by) && `Registró ${who(p.created_by)}`, p.notes]
+                    .filter(Boolean)
+                    .join(" · ")}
+                </span>
               </li>
             ))}
           </ul>
@@ -121,11 +146,19 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
             {checkins.map((c) => (
               <li key={c.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
                 <span className="flex-1 text-muted">{formatDateTime(c.checked_at)}</span>
+                {who(c.resolved_by) && (
+                  <span className="text-sm text-muted">por {who(c.resolved_by)}</span>
+                )}
                 <CheckinBadge result={c.result} renewed={c.renewal_membership_id !== null} />
               </li>
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Historial de cambios</h2>
+        <AuditList rows={auditRes.data} names={names} />
       </section>
 
       <section className="flex max-w-lg flex-col gap-3">

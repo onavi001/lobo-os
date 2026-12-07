@@ -15,11 +15,36 @@ Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres + Auth). D
 - Login solo para staff; el socio no tiene cuenta.
 - Los estados (vigente / por vencer / vencida) se calculan a partir de las fechas, no se guardan como campo editable.
 - Zona horaria: America/Mexico_City (cuidar que el check-in no caiga en otro día).
+- Cuentas del staff con dos roles: **admin** (la cuenta dueña del sistema) y **recepción**. Solo el admin crea, restablece y desactiva cuentas, desde la sección *Equipo*. No hay registro público.
+- Todo cambio a socios, pagos y cuentas queda en `audit_log` a nombre de quien lo hizo; la bitácora la escriben triggers de la base y nadie puede editarla.
+
+## Regla: administrador del sistema
+Debe existir **siempre al menos un admin activo** (la base de datos lo impide si se intenta desactivar al último).
+
+**Instalación nueva** (o venta del sistema a un tercero con su propio proyecto de Supabase):
+1. Aplicar en orden todas las migraciones de `supabase/migrations/`.
+2. Desactivar el registro público en Supabase → Authentication.
+3. Llenar `.env.local` (ver `.env.example`) y correr `npm install`.
+4. Crear el primer admin con el comando del proyecto — nunca dándolo de alta a mano en Auth sin su fila en `staff`, porque una cuenta sin esa fila no tiene acceso:
+   `npm run crear-admin -- correo@del-dueño.com "Nombre"`
+   - Si el correo no tiene cuenta, la crea con contraseña temporal (se imprime una vez y se pide cambiarla al entrar).
+   - Si ya tiene cuenta, solo la registra como admin sin cambiar su contraseña.
+5. El admin entra al panel y crea las cuentas de recepción en *Equipo*.
+
+**Traspaso del mismo sistema a un nuevo dueño** (mismo proyecto de Supabase):
+1. El admin actual crea en *Equipo* una cuenta con rol **Administrador** para el nuevo dueño (o se usa `npm run crear-admin`).
+2. El nuevo dueño entra y cambia su contraseña temporal.
+3. El nuevo dueño desactiva la cuenta del admin anterior en *Equipo*.
+4. Entregar también el acceso al proyecto de Supabase y al hosting, y **rotar** la `SUPABASE_SERVICE_ROLE_KEY` (Supabase → Project Settings → API) para que el dueño anterior ya no pueda usarla.
+
+No guardar correos ni datos personales del dueño en el repositorio (es público).
 
 ## Modelo de datos (mínimo)
 - `members`: id, nombre, teléfono, foto (opcional), código de socio / QR, activo
 - `memberships`: member_id, fecha_inicio, fecha_fin, monto, método de pago
-- `checkins`: member_id, timestamp, resultado (`vigente` | `autorizada_por_recepcion` | `rechazada`)
+- `checkins`: member_id, timestamp, resultado (`vigente` | `pendiente` | `autorizada_por_recepcion` | `rechazada`), resuelto_por
+- `staff`: user_id (Supabase Auth), nombre, correo, rol (`admin` | `recepcion`), activo, debe_cambiar_contraseña
+- `audit_log`: tabla, registro, acción, quién, cuándo, cambios (antes → después)
 
 El historial de pagos va en `memberships`; no se sobrescribe la fecha de vencimiento.
 
