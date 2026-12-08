@@ -36,6 +36,10 @@ El plan gratuito de Netlify permite uso comercial, pero tiene un **límite de 30
 
 **Cuidar los créditos:** cada despliegue a producción cuesta 15 créditos y cada `git push` a `main` despliega. Agrupa los cambios en pocos *push* al mes y revisa el consumo en Netlify → *Usage*. Las Deploy Previews no consumen créditos.
 
+## Bienvenida con el código de socio
+
+En la ficha del socio, *Bienvenida y código de acceso* abre WhatsApp con un mensaje de bienvenida que incluye su código (editable). WhatsApp solo recibe texto por este medio: para mandarle también el QR, usa *Descargar QR* y adjúntalo en el chat. Cada envío queda registrado igual que los recordatorios.
+
 ## Recordatorios de renovación
 
 En la ficha de cada socio, la sección *Recordatorio de renovación* propone un mensaje según su situación (faltan N días, vence hoy, ya venció) que se puede editar antes de enviar. Cada envío queda registrado con el medio, quién lo envió y cuándo.

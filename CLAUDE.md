@@ -17,6 +17,7 @@ Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres + Auth). D
 - Zona horaria: America/Mexico_City (cuidar que el check-in no caiga en otro día).
 - Cuentas del staff con dos roles: **admin** (la cuenta dueña del sistema) y **recepción**. Solo el admin crea, restablece y desactiva cuentas, desde la sección *Equipo*. No hay registro público.
 - Recordatorios de renovación **manuales** desde la ficha del socio: WhatsApp abre el chat con el mensaje listo (enlace wa.me, sin API de Meta); el correo se envía desde el Gmail del gym (contraseña de aplicación). Cada envío queda en `reminders` con medio, autor y fecha.
+- Mensaje de **bienvenida** con el código de socio por WhatsApp desde la ficha (mismo mecanismo wa.me; el QR se descarga y se adjunta a mano). Queda en `reminders` con `kind = bienvenida`.
 - Todo cambio a socios, pagos y cuentas queda en `audit_log` a nombre de quien lo hizo; la bitácora la escriben triggers de la base y nadie puede editarla.
 
 ## Hosting
@@ -51,7 +52,7 @@ No guardar correos ni datos personales del dueño en el repositorio (es público
 - `checkins`: member_id, timestamp, resultado (`vigente` | `pendiente` | `autorizada_por_recepcion` | `rechazada`), resuelto_por
 - `staff`: user_id (Supabase Auth), nombre, correo, rol (`admin` | `recepcion`), activo, debe_cambiar_contraseña
 - `audit_log`: tabla, registro, acción, quién, cuándo, cambios (antes → después)
-- `reminders`: member_id, medio (`whatsapp` | `correo`), mensaje, días restantes al enviarlo, quién, cuándo
+- `reminders`: member_id, medio (`whatsapp` | `correo`), tipo (`renovacion` | `bienvenida`), mensaje, días restantes al enviarlo, quién, cuándo
 
 El historial de pagos va en `memberships`; no se sobrescribe la fecha de vencimiento.
 

@@ -8,7 +8,7 @@ import { primaryButtonClass } from "@/components/form";
 import { getStaffNames, requireStaff } from "@/lib/auth";
 import { emailConfigured } from "@/lib/email";
 import { daysLabel, formatDate, formatDateTime, formatMoney, todayMx } from "@/lib/format";
-import { relativeDay, reminderMessage, whatsappNumber } from "@/lib/reminders";
+import { relativeDay, reminderMessage, welcomeMessage, whatsappNumber } from "@/lib/reminders";
 import {
   PAYMENT_METHODS,
   type AuditRow,
@@ -19,6 +19,7 @@ import {
 } from "@/types/db";
 import { MemberForm } from "../member-form";
 import { ReminderCard } from "./reminder-card";
+import { WelcomeCard } from "./welcome-card";
 
 export const metadata = { title: "Socio · LOBO MMA" };
 
@@ -62,7 +63,7 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
       .select("*")
       .eq("member_id", id)
       .order("sent_at", { ascending: false })
-      .limit(5)
+      .limit(30)
       .returns<ReminderRow[]>(),
   ]);
   if (memberRes.error) throw memberRes.error;
@@ -89,7 +90,31 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
   if (auditRes.error) throw auditRes.error;
   const today = todayMx();
   const who = (id: string | null) => (id ? (names.get(id) ?? "Cuenta eliminada") : null);
-  const qrSvg = await QRCode.toString(m.member_code, { type: "svg", margin: 1, width: 160 });
+  const waNumber = whatsappNumber(m.phone);
+  const [qrSvg, qrPng] = await Promise.all([
+    QRCode.toString(m.member_code, { type: "svg", margin: 1, width: 160 }),
+    // PNG grande para adjuntarlo en WhatsApp y que el lector lo escanee desde la pantalla del teléfono.
+    QRCode.toDataURL(m.member_code, { margin: 2, width: 512 }),
+  ]);
+  // Una sola consulta para los dos tipos de envío; se separan aquí.
+  const welcomes = remindersRes.data.filter((r) => r.kind === "bienvenida").slice(0, 3);
+  const renewals = remindersRes.data.filter((r) => r.kind !== "bienvenida").slice(0, 5);
+  const sentList = (rows: ReminderRow[], emptyText: string) =>
+    rows.length === 0 ? (
+      <p className="text-muted">{emptyText}</p>
+    ) : (
+      <ul className="flex flex-col gap-2">
+        {rows.map((r) => (
+          <li key={r.id} title={r.message}>
+            <span className="font-semibold">{r.channel === "whatsapp" ? "WhatsApp" : "Correo"}</span>{" "}
+            · {relativeDay(r.sent_at, today)}
+            <span className="block text-muted">
+              {formatDateTime(r.sent_at)} · {who(r.sent_by) ?? "—"}
+            </span>
+          </li>
+        ))}
+      </ul>
+    );
   const methodLabel = (v: string) => PAYMENT_METHODS.find((p) => p.value === v)?.label ?? v;
 
   return (
@@ -127,34 +152,35 @@ async function MemberDetail({ params }: { params: PageProps<"/staff/socios/[id]"
       </div>
 
       <section className="flex flex-col gap-3">
+        <h2 className="text-lg font-bold">Bienvenida y código de acceso</h2>
+        <div className="grid gap-4 rounded-2xl border border-line bg-surface p-5 md:grid-cols-[1fr_16rem]">
+          <WelcomeCard
+            memberId={m.id}
+            memberCode={m.member_code}
+            suggestedMessage={welcomeMessage(m)}
+            waNumber={waNumber}
+            qrPng={qrPng}
+          />
+          <div className="flex flex-col gap-2 text-sm">
+            <p className="font-semibold text-muted">Bienvenidas enviadas</p>
+            {sentList(welcomes, "Ninguna todavía.")}
+          </div>
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">Recordatorio de renovación</h2>
         <div className="grid gap-4 rounded-2xl border border-line bg-surface p-5 md:grid-cols-[1fr_16rem]">
           <ReminderCard
             memberId={m.id}
             suggestedMessage={reminderMessage(m)}
-            waNumber={whatsappNumber(m.phone)}
+            waNumber={waNumber}
             email={m.email}
             emailReady={emailConfigured()}
           />
           <div className="flex flex-col gap-2 text-sm">
             <p className="font-semibold text-muted">Últimos recordatorios</p>
-            {remindersRes.data.length === 0 ? (
-              <p className="text-muted">Ninguno todavía.</p>
-            ) : (
-              <ul className="flex flex-col gap-2">
-                {remindersRes.data.map((r) => (
-                  <li key={r.id} title={r.message}>
-                    <span className="font-semibold">
-                      {r.channel === "whatsapp" ? "WhatsApp" : "Correo"}
-                    </span>{" "}
-                    · {relativeDay(r.sent_at, today)}
-                    <span className="block text-muted">
-                      {formatDateTime(r.sent_at)} · {who(r.sent_by) ?? "—"}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            {sentList(renewals, "Ninguno todavía.")}
           </div>
         </div>
       </section>

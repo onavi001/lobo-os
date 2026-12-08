@@ -11,14 +11,28 @@ function longDate(date: string): string {
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
+function greetingName(fullName: string): string {
+  const name = fullName.trim().split(/\s+/)[0];
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+}
+
+/** Bienvenida con el código de socio. En WhatsApp, *texto* se ve en negritas. */
+export function welcomeMessage(m: { full_name: string; member_code: string }): string {
+  return [
+    `¡Hola ${greetingName(m.full_name)}! Te damos la bienvenida a ${GYM_NAME}.`,
+    `Tu código de socio es: *${m.member_code}*`,
+    "Cada vez que vengas, escríbelo en la pantalla de entrada de recepción (o escanea tu QR) para registrar tu asistencia. Es personal, no lo compartas.",
+    "¡Nos vemos en el entrenamiento!",
+  ].join("\n\n");
+}
+
 /** Mensaje sugerido según la situación del socio. La recepcionista puede editarlo antes de enviar. */
 export function reminderMessage(m: {
   full_name: string;
   current_end_date: string | null;
   days_remaining: number | null;
 }): string {
-  const name = m.full_name.trim().split(/\s+/)[0];
-  const hello = `Hola ${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+  const hello = `Hola ${greetingName(m.full_name)}`;
   const d = m.days_remaining;
 
   if (!m.current_end_date || d === null)

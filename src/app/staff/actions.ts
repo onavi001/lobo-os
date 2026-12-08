@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { requireStaff } from "@/lib/auth";
 import { sendEmail } from "@/lib/email";
 import { GYM_NAME } from "@/lib/reminders";
-import { PAYMENT_METHODS, type PaymentMethod } from "@/types/db";
+import { PAYMENT_METHODS, type PaymentMethod, type ReminderKind } from "@/types/db";
 
 /**
  * `values` devuelve lo que se envió cuando hay error: React limpia el formulario después de
@@ -165,14 +165,19 @@ async function memberForReminder(memberId: string) {
  * WhatsApp: el navegador abre el chat con el mensaje listo; aquí solo se registra quién lo hizo.
  * (La app no puede confirmar que la recepcionista tocó "Enviar" en WhatsApp.)
  */
-export async function logWhatsappReminder(memberId: string, message: string) {
+export async function logWhatsappReminder(
+  memberId: string,
+  message: string,
+  kind: ReminderKind = "renovacion",
+) {
   const text = cleanMessage(message);
-  if (!UUID.test(memberId) || !text) return;
+  if (!UUID.test(memberId) || !text || (kind !== "renovacion" && kind !== "bienvenida")) return;
   const { supabase, member } = await memberForReminder(memberId);
   if (!member) return;
   const { error } = await supabase.from("reminders").insert({
     member_id: memberId,
     channel: "whatsapp",
+    kind,
     end_date: member.current_end_date,
     days_remaining: member.days_remaining,
     message: text,

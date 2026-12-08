@@ -77,10 +77,13 @@ export type AuditRow = {
   changes: Record<string, unknown>;
 };
 
+export type ReminderKind = "renovacion" | "bienvenida";
+
 export type ReminderRow = {
   id: string;
   member_id: string;
   channel: "whatsapp" | "correo";
+  kind: ReminderKind;
   end_date: string | null;
   days_remaining: number | null;
   message: string;
