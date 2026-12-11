@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { LoginForm } from "./login-form";
 
-export const metadata = { title: "LOBO MMA · Staff" };
+export const metadata = { title: "LOBO MMA · Staff", robots: { index: false, follow: false } };
 
 export default function LoginPage() {
   return (

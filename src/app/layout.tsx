@@ -13,8 +13,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "LOBO MMA · Check-in",
-  description: "Registro de entrada y membresías de LOBO MMA",
+  title: "LOBO MMA · Team Grasso",
+  description: "Gimnasio de artes marciales mixtas en Jalisco: eventos, peleadores y coaches de LOBO MMA.",
 };
 
 export const viewport: Viewport = {

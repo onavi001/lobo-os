@@ -19,10 +19,7 @@ export function ReminderCard({
   emailReady: boolean;
 }) {
   const [message, setMessage] = useState(suggestedMessage);
-  const [state, sendEmail, sending] = useActionState<ReminderState, FormData>(
-    sendEmailReminder.bind(null, memberId),
-    {},
-  );
+  const [state, sendEmail, sending] = useActionState<ReminderState, FormData>(sendEmailReminder, {});
   const [, startTransition] = useTransition();
   const empty = message.trim().length === 0;
 
@@ -34,6 +31,7 @@ export function ReminderCard({
 
   return (
     <form action={sendEmail} className="flex flex-col gap-3">
+      <input type="hidden" name="member_id" value={memberId} />
       <label className="flex flex-col gap-1.5">
         <span className="flex items-baseline justify-between text-sm font-semibold text-muted">
           Mensaje

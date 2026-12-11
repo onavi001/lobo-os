@@ -72,7 +72,9 @@ async function Team() {
               {!isMe && (
                 <div className="flex flex-wrap items-start gap-2">
                   {s.active && <ResetPasswordButton userId={s.user_id} name={s.full_name} />}
-                  <form action={setStaffActive.bind(null, s.user_id, !s.active)}>
+                  <form action={setStaffActive}>
+                    <input type="hidden" name="user_id" value={s.user_id} />
+                    <input type="hidden" name="active" value={String(!s.active)} />
                     <button className={`${secondaryButtonClass} text-sm`}>
                       {s.active ? "Desactivar" : "Reactivar"}
                     </button>

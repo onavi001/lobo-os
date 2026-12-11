@@ -69,7 +69,7 @@ export type StaffRow = {
 
 export type AuditRow = {
   id: number;
-  table_name: "members" | "memberships" | "staff";
+  table_name: "members" | "memberships" | "staff" | "events" | "event_fights" | "coaches" | "coach_videos" | "event_videos";
   record_id: string;
   action: "insert" | "update" | "delete";
   changed_by: string | null;
@@ -90,3 +90,84 @@ export type ReminderRow = {
   sent_by: string | null;
   sent_at: string;
 };
+
+// ── Sitio público ───────────────────────────────────────────
+
+export type FightResult = "pendiente" | "victoria" | "derrota" | "empate" | "sin_decision";
+
+export const FIGHT_RESULTS: { value: FightResult; label: string }[] = [
+  { value: "pendiente", label: "Por pelear" },
+  { value: "victoria", label: "Victoria" },
+  { value: "derrota", label: "Derrota" },
+  { value: "empate", label: "Empate" },
+  { value: "sin_decision", label: "Sin decisión" },
+];
+
+export type FightRow = {
+  id: string;
+  event_id: string;
+  position: number;
+  fighter: string;
+  opponent: string | null;
+  discipline: string | null;
+  weight_class: string | null;
+  result: FightResult;
+  method: string | null;
+};
+
+export type EventRow = {
+  id: string;
+  title: string;
+  starts_at: string;
+  venue: string;
+  city: string | null;
+  address: string | null;
+  maps_url: string | null;
+  description: string | null;
+  tickets_info: string | null;
+  tickets_url: string | null;
+  poster_path: string | null;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type EventWithFights = EventRow & { event_fights: FightRow[] };
+
+export type EventVideoRow = {
+  id: string;
+  event_id: string;
+  title: string;
+  url: string;
+};
+
+export type EventDetail = EventWithFights & { event_videos: EventVideoRow[] };
+
+export type VideoRow = {
+  id: string;
+  coach_id: string;
+  title: string;
+  url: string;
+  fought_on: string | null;
+};
+
+export type CoachRow = {
+  id: string;
+  full_name: string;
+  nickname: string | null;
+  title: string | null;
+  disciplines: string | null;
+  record: string | null;
+  bio: string | null;
+  personal_training: boolean;
+  training_info: string | null;
+  phone: string | null;
+  instagram: string | null;
+  photo_path: string | null;
+  position: number;
+  published: boolean;
+  created_at: string;
+  updated_at: string;
+};
+
+export type CoachWithVideos = CoachRow & { coach_videos: VideoRow[] };

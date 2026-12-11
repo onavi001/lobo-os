@@ -31,10 +31,12 @@ function fail(error: string, formData: FormData): FormState {
 
 // ── Alertas de check-in ─────────────────────────────────────
 
-export async function resolveCheckin(
-  checkinId: string,
-  result: "autorizada_por_recepcion" | "rechazada",
-) {
+// Los ids viajan en campos ocultos del formulario y no con `.bind(null, id)`: en Next 16.5, un
+// formulario enviado antes de que la página termine de cargar con una acción de argumentos ligados
+// deja la página en "Cargando…" y el servidor en un bucle.
+export async function resolveCheckin(formData: FormData) {
+  const checkinId = String(formData.get("checkin_id") ?? "");
+  const result = String(formData.get("result") ?? "");
   if (!UUID.test(checkinId)) return;
   if (result !== "autorizada_por_recepcion" && result !== "rechazada") return;
 
@@ -76,11 +78,8 @@ export async function createMember(_prev: FormState, formData: FormData): Promis
   redirect(`/staff/socios/${data.id}`);
 }
 
-export async function updateMember(
-  memberId: string,
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+export async function updateMember(_prev: FormState, formData: FormData): Promise<FormState> {
+  const memberId = String(formData.get("member_id") ?? "");
   if (!UUID.test(memberId)) return fail("Socio no válido.", formData);
   const parsed = readMember(formData);
   if ("error" in parsed) return fail(parsed.error, formData);
@@ -106,14 +105,11 @@ export async function updateMember(
 
 // ── Pagos / renovación ──────────────────────────────────────
 
-export async function renewMembership(
-  memberId: string,
-  checkinId: string | null,
-  _prev: FormState,
-  formData: FormData,
-): Promise<FormState> {
+export async function renewMembership(_prev: FormState, formData: FormData): Promise<FormState> {
+  const memberId = String(formData.get("member_id") ?? "");
+  const rawCheckin = String(formData.get("checkin_id") ?? "");
+  const checkinId = UUID.test(rawCheckin) ? rawCheckin : null;
   if (!UUID.test(memberId)) return fail("Socio no válido.", formData);
-  if (checkinId && !UUID.test(checkinId)) checkinId = null;
 
   const amount = Number(text(formData, "amount"));
   if (!Number.isFinite(amount) || amount < 0 || amount > 100000)
@@ -186,11 +182,8 @@ export async function logWhatsappReminder(
   refresh();
 }
 
-export async function sendEmailReminder(
-  memberId: string,
-  _prev: ReminderState,
-  formData: FormData,
-): Promise<ReminderState> {
+export async function sendEmailReminder(_prev: ReminderState, formData: FormData): Promise<ReminderState> {
+  const memberId = String(formData.get("member_id") ?? "");
   const text = cleanMessage(formData.get("message"));
   if (!UUID.test(memberId)) return { error: "Socio no válido." };
   if (!text) return { error: "Escribe el mensaje." };

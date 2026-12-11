@@ -1,6 +1,8 @@
 import Image from "next/image";
 import { CheckinKiosk } from "@/components/checkin/checkin-kiosk";
 
+export const metadata = { title: "Check-in · LOBO MMA", robots: { index: false, follow: false } };
+
 export default function CheckinPage() {
   return (
     <main className="flex flex-1 flex-col items-center justify-center gap-10 px-4 py-10">

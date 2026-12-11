@@ -17,10 +17,7 @@ export function RenewForm({
   suggestedStart: string;
   suggestedAmount: number | null;
 }) {
-  const [state, formAction, pending] = useActionState<FormState, FormData>(
-    renewMembership.bind(null, memberId, checkinId),
-    {},
-  );
+  const [state, formAction, pending] = useActionState<FormState, FormData>(renewMembership, {});
   // Tras un error, conservar lo que se escribió (React limpia el formulario al enviarlo).
   const v = state.values;
   const [start, setStart] = useState(suggestedStart);
@@ -28,6 +25,8 @@ export function RenewForm({
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      <input type="hidden" name="member_id" value={memberId} />
+      {checkinId && <input type="hidden" name="checkin_id" value={checkinId} />}
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="Monto (MXN)">
           <input

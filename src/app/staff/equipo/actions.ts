@@ -88,7 +88,10 @@ export async function resetStaffPassword(userId: string): Promise<StaffFormState
   return { credentials: { full_name: target.full_name, email: target.email, password } };
 }
 
-export async function setStaffActive(userId: string, active: boolean) {
+/** Recibe `user_id` y `active` ("true" | "false") en campos ocultos (no `.bind`, ver staff/actions.ts). */
+export async function setStaffActive(formData: FormData) {
+  const userId = String(formData.get("user_id") ?? "");
+  const active = formData.get("active") === "true";
   if (!UUID.test(userId)) return;
   const { supabase, staff: me } = await requireAdmin();
   if (userId === me.id) return; // no desactivarse a sí mismo

@@ -58,3 +58,49 @@ export function daysLabel(days: number | null): string {
   if (days === 0) return "Vence hoy";
   return `${days} ${days === 1 ? "día" : "días"}`;
 }
+
+/** Timestamp → "sábado 13 de diciembre de 2026, 7:00 p.m." en hora del gym. */
+export function formatEventDate(ts: string, opts: { weekday?: boolean; year?: boolean } = {}): string {
+  return new Intl.DateTimeFormat("es-MX", {
+    weekday: opts.weekday === false ? undefined : "long",
+    day: "numeric",
+    month: "long",
+    year: opts.year === false ? undefined : "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: GYM_TZ,
+  }).format(new Date(ts));
+}
+
+/** Diferencia en minutos entre la hora del gym y UTC en ese instante (México: -360). */
+function gymOffsetMinutes(date: Date): number {
+  const parts = Object.fromEntries(
+    new Intl.DateTimeFormat("en-US", {
+      timeZone: GYM_TZ,
+      hourCycle: "h23",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+    })
+      .formatToParts(date)
+      .map((p) => [p.type, p.value]),
+  );
+  const asUtc = Date.UTC(+parts.year, +parts.month - 1, +parts.day, +parts.hour, +parts.minute);
+  return Math.round((asUtc - date.getTime()) / 60_000);
+}
+
+/** "2026-12-13T19:00" (hora del gym, de un <input type="datetime-local">) → ISO en UTC. */
+export function gymLocalToIso(local: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(local)) return null;
+  const naive = new Date(`${local}:00Z`);
+  if (Number.isNaN(naive.getTime())) return null;
+  return new Date(naive.getTime() - gymOffsetMinutes(naive) * 60_000).toISOString();
+}
+
+/** ISO → "2026-12-13T19:00" en hora del gym, para el valor de un <input type="datetime-local">. */
+export function isoToGymLocal(ts: string): string {
+  const d = new Date(ts);
+  return new Date(d.getTime() + gymOffsetMinutes(d) * 60_000).toISOString().slice(0, 16);
+}

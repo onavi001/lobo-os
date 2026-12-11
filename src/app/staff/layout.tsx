@@ -5,6 +5,9 @@ import { signOut } from "@/app/login/actions";
 import { UserIcon } from "@/components/icons";
 import { requireStaff } from "@/lib/auth";
 
+// El panel no debe aparecer en buscadores.
+export const metadata = { robots: { index: false, follow: false } };
+
 export default function StaffLayout({ children }: LayoutProps<"/staff">) {
   return (
     <div className="flex flex-1 flex-col">
@@ -36,7 +39,12 @@ async function UserMenu() {
   const { staff } = await requireStaff({ allowPasswordChange: true });
   return (
     <>
-      {staff.role === "admin" && <NavLink href="/staff/equipo">Equipo</NavLink>}
+      {staff.role === "admin" && (
+        <>
+          <NavLink href="/staff/sitio">Sitio</NavLink>
+          <NavLink href="/staff/equipo">Equipo</NavLink>
+        </>
+      )}
       <Link
         href="/staff/cuenta"
         title={`Mi cuenta (${staff.full_name})`}

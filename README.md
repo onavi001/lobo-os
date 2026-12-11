@@ -13,7 +13,8 @@ Check-in y membresías de LOBO MMA. Next.js (App Router) + Tailwind + Supabase. 
    npm run crear-admin -- correo@del-dueño.com "Nombre"
    ```
 6. `npm run dev`
-   - Quiosco del socio: http://localhost:3000/checkin
+   - Sitio público del gym: http://localhost:3000
+   - Quiosco del socio: http://localhost:3000/checkin (la tablet de recepción debe abrir esta dirección, no la raíz)
    - Panel del staff: http://localhost:3000/staff (entra con la cuenta del admin)
 
 ## Cuentas del staff
@@ -35,6 +36,16 @@ El plan gratuito de Netlify permite uso comercial, pero tiene un **límite de 30
 4. *Deploy*. Las variables `NEXT_PUBLIC_*` se incrustan al compilar: si las cambias, vuelve a desplegar.
 
 **Cuidar los créditos:** cada despliegue a producción cuesta 15 créditos y cada `git push` a `main` despliega. Agrupa los cambios en pocos *push* al mes y revisa el consumo en Netlify → *Usage*. Las Deploy Previews no consumen créditos.
+
+## Sitio público (eventos y coaches)
+
+La raíz del dominio es la página del gym: inicio, **Eventos** (próximas peleas y resultados) y **Coaches** (perfil, entrenamiento personalizado, contacto por WhatsApp/Instagram y videos de sus peleas). No pide cuenta.
+
+- Se edita desde el panel → **Sitio** (solo admin). Cada evento y coach tiene la casilla *Publicar en el sitio*; sin ella queda como borrador y nadie de fuera lo ve.
+- **Imágenes** (cartel del evento, foto del coach): se comprimen en el navegador y se suben directo a Supabase Storage (bucket `media`), sin pasar por Netlify. Al reemplazar o borrar, la imagen anterior se elimina.
+- **Videos** (en cada coach y en cada evento): se pega el enlace de un reel o publicación de Instagram, de un video de TikTok (sirve el enlace corto de *Compartir*) o de un video/Short de YouTube (puede ser *no listado*); los reels, TikToks y Shorts se muestran en formato vertical. El video debe ser público para que se vea en el sitio. El video no se sube al sistema: subir archivos de video agotaría rápido el almacenamiento y la transferencia de los planes gratuitos.
+- Las páginas públicas se guardan en caché y se actualizan al instante cuando el admin guarda un cambio, así que las visitas casi no consumen créditos de Netlify.
+- Los cambios quedan en la bitácora (`audit_log`).
 
 ## Bienvenida con el código de socio
 
@@ -62,13 +73,16 @@ En la ficha de cada socio, la sección *Recordatorio de renovación* propone un 
 ```
 supabase/migrations/      Esquema, vista member_status y funciones (check-in, renovación, alertas)
 src/proxy.ts              Refresca la sesión y protege /staff
+src/app/(sitio)/          Sitio público: inicio, eventos y coaches
 src/app/checkin/          Quiosco del socio + server action
 src/app/login/            Login del staff
 src/app/staff/            Recepción (alertas y entradas del día) + actions
 src/app/staff/socios/     Lista con filtros, alta, ficha con QR e historial, registrar pago
 src/app/staff/equipo/     Cuentas del staff (solo admin)
+src/app/staff/sitio/      Edición del sitio público: eventos, peleas, coaches y videos (solo admin)
 src/app/staff/cuenta/     Cambio de contraseña propia
-src/components/           Íconos, badges de estado, formularios, auto-refresco
+src/components/           Íconos, badges de estado, formularios, subida de imágenes
+src/components/site/      Tarjetas y reproductor de video del sitio público
 src/lib/                  Supabase (sesión y service role), auth, formato de fechas
 src/types/                Tipos compartidos
 scripts/create-admin.mjs  Crea o promueve un administrador (npm run crear-admin)

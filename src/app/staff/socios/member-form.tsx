@@ -6,13 +6,16 @@ import type { MemberStatusRow } from "@/types/db";
 import { createMember, updateMember, type FormState } from "../actions";
 
 export function MemberForm({ member }: { member?: MemberStatusRow }) {
-  const action = member ? updateMember.bind(null, member.id) : createMember;
-  const [state, formAction, pending] = useActionState<FormState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<FormState, FormData>(
+    member ? updateMember : createMember,
+    {},
+  );
   // Tras un error, conservar lo que se escribió (React limpia el formulario al enviarlo).
   const v = state.values;
 
   return (
     <form action={formAction} className="flex flex-col gap-4">
+      {member && <input type="hidden" name="member_id" value={member.id} />}
       <Field label="Nombre completo">
         <input
           name="full_name"

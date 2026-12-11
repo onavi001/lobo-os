@@ -79,7 +79,9 @@ async function PendingAlerts() {
             </div>
           </div>
           <div className="grid grid-cols-3 gap-2 sm:flex">
-            <form action={resolveCheckin.bind(null, c.id, "autorizada_por_recepcion")}>
+            <form action={resolveCheckin}>
+              <input type="hidden" name="checkin_id" value={c.id} />
+              <input type="hidden" name="result" value="autorizada_por_recepcion" />
               <button className={`${secondaryButtonClass} w-full`}>Dejar pasar</button>
             </form>
             <Link
@@ -88,7 +90,9 @@ async function PendingAlerts() {
             >
               Renovar ahora
             </Link>
-            <form action={resolveCheckin.bind(null, c.id, "rechazada")}>
+            <form action={resolveCheckin}>
+              <input type="hidden" name="checkin_id" value={c.id} />
+              <input type="hidden" name="result" value="rechazada" />
               <button className={`${secondaryButtonClass} w-full hover:border-vencida`}>
                 Rechazar
               </button>

@@ -13,6 +13,8 @@ Next.js (App Router) + TypeScript + Tailwind CSS + Supabase (Postgres + Auth). D
 - El check-in lo hace el propio socio (QR o código de socio).
 - Si el socio llega con la membresía vencida, la recepcionista decide qué hacer.
 - Login solo para staff; el socio no tiene cuenta.
+- **Sitio público** en la raíz del dominio (inicio, Eventos, Coaches), editable solo por el admin desde *Sitio*. Imágenes comprimidas en el navegador y subidas a Supabase Storage (bucket `media`); videos solo como enlaces. Páginas en caché (`"use cache"`) que se invalidan con `updateTag` al guardar.
+- En formularios con server actions, el id del registro va en un **campo oculto**, nunca con `.bind(null, id)`: en Next 16.5, si se envía antes de que la página termine de cargar, la acción con argumentos ligados deja la página en "Cargando…" y el servidor en un bucle de CPU. El quiosco vive en `/checkin` (la raíz ya no redirige ahí).
 - Los estados (vigente / por vencer / vencida) se calculan a partir de las fechas, no se guardan como campo editable.
 - Zona horaria: America/Mexico_City (cuidar que el check-in no caiga en otro día).
 - Cuentas del staff con dos roles: **admin** (la cuenta dueña del sistema) y **recepción**. Solo el admin crea, restablece y desactiva cuentas, desde la sección *Equipo*. No hay registro público.
@@ -53,6 +55,8 @@ No guardar correos ni datos personales del dueño en el repositorio (es público
 - `staff`: user_id (Supabase Auth), nombre, correo, rol (`admin` | `recepcion`), activo, debe_cambiar_contraseña
 - `audit_log`: tabla, registro, acción, quién, cuándo, cambios (antes → después)
 - `reminders`: member_id, medio (`whatsapp` | `correo`), tipo (`renovacion` | `bienvenida`), mensaje, días restantes al enviarlo, quién, cuándo
+- `events` (+ `event_fights`, `event_videos`): eventos de peleadores del gym para el sitio público — fecha, lugar, cartel, boletos, peleas (peleador en texto libre, rival, resultado), publicado
+- `coaches` (+ `coach_videos`): perfil público del coach, entrenamiento personalizado, WhatsApp/Instagram, foto, videos como enlaces de YouTube/Instagram, publicado
 
 El historial de pagos va en `memberships`; no se sobrescribe la fecha de vencimiento.
 
