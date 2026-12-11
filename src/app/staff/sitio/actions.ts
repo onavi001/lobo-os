@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth";
 import { gymLocalToIso } from "@/lib/format";
 import { MEDIA_PATH } from "@/lib/media";
 import { SITE_TAG } from "@/lib/site";
+import { facebookUrl, tiktokHandle, youtubeUrl } from "@/lib/social";
 import { instagramHandle, isShareLink, parseVideoUrl, videoUrlProblem } from "@/lib/video";
 import { FIGHT_RESULTS, type FightResult } from "@/types/db";
 
@@ -21,7 +22,13 @@ function idField(fd: FormData, key: string): string | null | false {
 }
 
 /** `values` conserva lo escrito si hay error (React limpia el formulario al enviarlo). */
-export type SiteFormState = { error?: string; values?: Record<string, string>; saved?: boolean };
+export type SiteFormState = {
+  error?: string;
+  values?: Record<string, string>;
+  saved?: boolean;
+  /** Marca de cada guardado, para reiniciar formularios de "agregar". */
+  savedAt?: number;
+};
 
 const UUID = /^[0-9a-f-]{36}$/i;
 const DATE = /^\d{4}-\d{2}-\d{2}$/;
@@ -143,6 +150,7 @@ export async function deleteEvent(eventId: string) {
 // ── Peleas de un evento ─────────────────────────────────────
 
 type FightFields = {
+  profile_id: string | null;
   fighter: string;
   opponent: string | null;
   discipline: string | null;
@@ -151,13 +159,29 @@ type FightFields = {
   method: string | null;
 };
 
-function readFight(fd: FormData): { error: string } | { data: FightFields } {
-  const fighter = text(fd, "fighter", 120);
+/**
+ * Lee una pelea. El peleador puede ligarse a su perfil (`profile_id`) o escribirse a mano si no
+ * tiene perfil en el sitio.
+ */
+async function readFight(
+  fd: FormData,
+  supabase: Awaited<ReturnType<typeof requireAdmin>>["supabase"],
+): Promise<{ error: string } | { data: FightFields }> {
+  const profileId = idField(fd, "profile_id");
+  if (profileId === false) return { error: "Peleador no válido." };
+  // Ligado a un perfil: el nombre es siempre el del perfil (así no se desfasan).
+  let fighter = profileId ? null : text(fd, "fighter", 120);
+  if (profileId) {
+    const { data } = await supabase.from("coaches").select("full_name").eq("id", profileId).maybeSingle();
+    if (!data) return { error: "Ese perfil ya no existe." };
+    fighter = data.full_name;
+  }
   const result = String(fd.get("result") ?? "pendiente") as FightResult;
-  if (!fighter) return { error: "Escribe el nombre del peleador del gym." };
+  if (!fighter) return { error: "Elige al peleador o escribe su nombre." };
   if (!FIGHT_RESULTS.some((r) => r.value === result)) return { error: "Resultado no válido." };
   return {
     data: {
+      profile_id: profileId,
       fighter,
       opponent: text(fd, "opponent", 120),
       discipline: text(fd, "discipline", 60),
@@ -171,10 +195,10 @@ function readFight(fd: FormData): { error: string } | { data: FightFields } {
 export async function addFight(_prev: SiteFormState, fd: FormData): Promise<SiteFormState> {
   const eventId = idField(fd, "event_id");
   if (!eventId) return fail("Evento no válido.", fd);
-  const parsed = readFight(fd);
+  const { supabase } = await requireAdmin();
+  const parsed = await readFight(fd, supabase);
   if ("error" in parsed) return fail(parsed.error, fd);
 
-  const { supabase } = await requireAdmin();
   const { count } = await supabase
     .from("event_fights")
     .select("id", { count: "exact", head: true })
@@ -187,16 +211,16 @@ export async function addFight(_prev: SiteFormState, fd: FormData): Promise<Site
     return fail("No se pudo agregar la pelea.", fd);
   }
   updateTag(SITE_TAG.events);
-  return { saved: true };
+  return { saved: true, savedAt: Date.now() };
 }
 
 export async function updateFight(_prev: SiteFormState, fd: FormData): Promise<SiteFormState> {
   const fightId = idField(fd, "fight_id");
   if (!fightId) return fail("Pelea no válida.", fd);
-  const parsed = readFight(fd);
+  const { supabase } = await requireAdmin();
+  const parsed = await readFight(fd, supabase);
   if ("error" in parsed) return fail(parsed.error, fd);
 
-  const { supabase } = await requireAdmin();
   const { error } = await supabase.from("event_fights").update(parsed.data).eq("id", fightId);
   if (error) {
     console.error("[updateFight]", error);
@@ -229,16 +253,31 @@ export async function saveCoach(_prev: SiteFormState, fd: FormData): Promise<Sit
   const photo_path = mediaPath(fd, "photo_path");
   const position = Number(text(fd, "position", 5) ?? 0);
 
-  if (!full_name) return fail("Escribe el nombre del coach.", fd);
+  const is_coach = fd.get("is_coach") === "on";
+  const is_fighter = fd.get("is_fighter") === "on";
+
+  if (!full_name) return fail("Escribe el nombre.", fd);
+  if (!is_coach && !is_fighter) return fail("Marca si es coach, peleador del gym o ambos.", fd);
   if (phone && phone.replace("+", "").length < 10)
     return fail("El WhatsApp debe tener al menos 10 dígitos.", fd);
   if (igRaw && !instagram) return fail("El usuario de Instagram no es válido.", fd);
+  const facebook = facebookUrl(text(fd, "facebook", 300) ?? "");
+  const tiktok = tiktokHandle(text(fd, "tiktok", 200) ?? "");
+  const youtube = youtubeUrl(text(fd, "youtube", 300) ?? "");
+  if (facebook === undefined) return fail("El Facebook no es válido: escribe el nombre de la página o pega su enlace.", fd);
+  if (tiktok === undefined) return fail("El TikTok no es válido: escribe el usuario (@usuario) o pega el enlace del perfil.", fd);
+  if (youtube === undefined)
+    return fail("El YouTube no es válido: escribe el canal (@canal) o pega el enlace del canal (no el de un video).", fd);
   if (photo_path === false) return fail("La foto no es válida; vuelve a subirla.", fd);
   if (!Number.isInteger(position) || position < 0 || position > 999)
     return fail("El orden debe ser un número entre 0 y 999.", fd);
 
   const row = {
     full_name,
+    is_coach,
+    is_fighter,
+    achievements: text(fd, "achievements", 2000),
+    weight_class: text(fd, "weight_class", 60),
     nickname: text(fd, "nickname", 60),
     title: text(fd, "title", 80),
     disciplines: text(fd, "disciplines", 200),
@@ -248,6 +287,9 @@ export async function saveCoach(_prev: SiteFormState, fd: FormData): Promise<Sit
     training_info: text(fd, "training_info", 2000),
     phone,
     instagram,
+    facebook,
+    tiktok,
+    youtube,
     photo_path,
     position,
     published: fd.get("published") === "on",
@@ -258,9 +300,10 @@ export async function saveCoach(_prev: SiteFormState, fd: FormData): Promise<Sit
     const { data, error } = await supabase.from("coaches").insert(row).select("id").single();
     if (error) {
       console.error("[saveCoach:insert]", error);
-      return fail("No se pudo guardar el coach.", fd);
+      return fail("No se pudo guardar el perfil.", fd);
     }
     updateTag(SITE_TAG.coaches);
+    updateTag(SITE_TAG.events); // las peleas de eventos enlazan a los perfiles
     redirect(`/staff/sitio/coaches/${data.id}`);
   }
 
@@ -273,10 +316,11 @@ export async function saveCoach(_prev: SiteFormState, fd: FormData): Promise<Sit
   const { error } = await supabase.from("coaches").update(row).eq("id", coachId);
   if (error) {
     console.error("[saveCoach:update]", error);
-    return fail("No se pudo guardar el coach.", fd);
+    return fail("No se pudo guardar el perfil.", fd);
   }
   await removeOldImage(supabase, before.photo_path, photo_path);
   updateTag(SITE_TAG.coaches);
+  updateTag(SITE_TAG.events); // las peleas de eventos enlazan a los perfiles
   return { saved: true };
 }
 
@@ -291,6 +335,7 @@ export async function deleteCoach(coachId: string) {
     .maybeSingle();
   if (data) await removeOldImage(supabase, data.photo_path, null);
   updateTag(SITE_TAG.coaches);
+  updateTag(SITE_TAG.events);
   redirect("/staff/sitio");
 }
 

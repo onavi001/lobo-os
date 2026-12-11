@@ -15,7 +15,7 @@ export default function SitePage() {
         <div>
           <h1 className="text-2xl font-bold">Sitio público</h1>
           <p className="text-sm text-muted">
-            Eventos y coaches que ve cualquier persona. Solo se muestra lo marcado como publicado.
+            Eventos, peleadores y coaches que ve cualquier persona. Solo se muestra lo marcado como publicado.
           </p>
         </div>
         <Link href="/" target="_blank" className={secondaryButtonClass}>
@@ -83,13 +83,21 @@ async function SiteContent() {
 
       <section className="flex flex-col gap-3">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-lg font-bold">Coaches</h2>
-          <Link href="/staff/sitio/coaches/nuevo" className={primaryButtonClass}>
-            Nuevo coach
-          </Link>
+          <h2 className="text-lg font-bold">Peleadores y coaches</h2>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/staff/sitio/coaches/nuevo?tipo=peleador" className={primaryButtonClass}>
+              Nuevo peleador
+            </Link>
+            <Link href="/staff/sitio/coaches/nuevo" className={primaryButtonClass}>
+              Nuevo coach
+            </Link>
+          </div>
         </div>
+        <p className="-mt-1 text-sm text-muted">
+          Una persona puede ser peleador y coach a la vez: se captura una sola vez y aparece en ambas secciones.
+        </p>
         {coachesRes.data.length === 0 ? (
-          <p className="text-muted">Todavía no hay coaches.</p>
+          <p className="text-muted">Todavía no hay perfiles.</p>
         ) : (
           <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
             {coachesRes.data.map((c) => (
@@ -102,7 +110,16 @@ async function SiteContent() {
                     {c.full_name}
                     {c.nickname && <span className="font-normal text-muted"> “{c.nickname}”</span>}
                   </span>
-                  <span className="text-sm text-muted">{c.title}</span>
+                  <span className="flex gap-1.5">
+                    {c.is_fighter && (
+                      <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-semibold">
+                        {c.achievements?.trim() ? "🏆 Peleador" : "Peleador"}
+                      </span>
+                    )}
+                    {c.is_coach && (
+                      <span className="rounded-full bg-surface-raised px-2 py-0.5 text-xs font-semibold">Coach</span>
+                    )}
+                  </span>
                   <span className="text-sm text-muted">
                     {c.coach_videos.length} {c.coach_videos.length === 1 ? "video" : "videos"}
                   </span>

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { primaryButtonClass, secondaryButtonClass } from "@/components/form";
 import { CalendarIcon, MapPinIcon, TicketIcon } from "@/components/icons";
 import { FightList } from "@/components/site/fight-list";
-import { VideoEmbed } from "@/components/site/video-embed";
+import { VideoGallery } from "@/components/site/video-embed";
 import { formatEventDate } from "@/lib/format";
 import { mediaUrl } from "@/lib/media";
 import { getPublicEvent } from "@/lib/site";
@@ -129,14 +129,7 @@ async function EventDetail({
       {event.event_videos.length > 0 && (
         <section className="flex flex-col gap-4">
           <h2 className="text-xl font-bold">Videos</h2>
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {event.event_videos.map((v) => (
-              <figure key={v.id} className="flex flex-col gap-2">
-                <VideoEmbed url={v.url} title={v.title} />
-                <figcaption className="font-semibold">{v.title}</figcaption>
-              </figure>
-            ))}
-          </div>
+          <VideoGallery videos={event.event_videos} />
         </section>
       )}
     </>

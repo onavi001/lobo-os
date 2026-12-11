@@ -39,9 +39,11 @@ El plan gratuito de Netlify permite uso comercial, pero tiene un **límite de 30
 
 ## Sitio público (eventos y coaches)
 
-La raíz del dominio es la página del gym: inicio, **Eventos** (próximas peleas y resultados) y **Coaches** (perfil, entrenamiento personalizado, contacto por WhatsApp/Instagram y videos de sus peleas). No pide cuenta.
+La raíz del dominio es la página del gym: inicio, **Eventos** (próximas peleas y resultados), **Peleadores** (los del gym, con los campeones primero: títulos, récord, historial de peleas y videos) y **Coaches** (perfil, entrenamiento personalizado, contacto por WhatsApp/Instagram y videos). No pide cuenta.
 
-- Se edita desde el panel → **Sitio** (solo admin). Cada evento y coach tiene la casilla *Publicar en el sitio*; sin ella queda como borrador y nadie de fuera lo ve.
+- Se edita desde el panel → **Sitio** (solo admin). Cada evento y perfil tiene la casilla *Publicar en el sitio*; sin ella queda como borrador y nadie de fuera lo ve.
+- **Perfiles**: cada persona se captura una sola vez y se marca como *Coach*, *Peleador del gym* o ambas; aparece en las secciones que le toquen. Los peleadores con al menos un título (uno por línea) salen primero, con insignia 🏆. Cada perfil puede tener WhatsApp e Instagram, TikTok, Facebook y YouTube (se escribe el usuario o se pega el enlace del perfil).
+- **Peleas de un evento**: se elige al peleador de la lista de perfiles (su nombre enlaza a su perfil y la pelea aparece en su historial) o se escribe el nombre si no tiene perfil.
 - **Imágenes** (cartel del evento, foto del coach): se comprimen en el navegador y se suben directo a Supabase Storage (bucket `media`), sin pasar por Netlify. Al reemplazar o borrar, la imagen anterior se elimina.
 - **Videos** (en cada coach y en cada evento): se pega el enlace de un reel o publicación de Instagram, de un video de TikTok (sirve el enlace corto de *Compartir*) o de un video/Short de YouTube (puede ser *no listado*); los reels, TikToks y Shorts se muestran en formato vertical. El video debe ser público para que se vea en el sitio. El video no se sube al sistema: subir archivos de video agotaría rápido el almacenamiento y la transferencia de los planes gratuitos.
 - Las páginas públicas se guardan en caché y se actualizan al instante cuando el admin guarda un cambio, así que las visitas casi no consumen créditos de Netlify.

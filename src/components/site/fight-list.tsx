@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FIGHT_RESULTS, type FightRow } from "@/types/db";
 
 const RESULT_STYLE: Record<FightRow["result"], string> = {
@@ -16,7 +17,13 @@ export function FightList({ fights }: { fights: FightRow[] }) {
         <li key={f.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 px-4 py-3">
           <div className="min-w-0 flex-1">
             <p className="font-bold">
-              <span className="text-brand">{f.fighter}</span>
+              {f.profile ? (
+                <Link href={`/peleadores/${f.profile.id}`} className="text-brand underline-offset-4 hover:underline">
+                  {f.fighter}
+                </Link>
+              ) : (
+                <span className="text-brand">{f.fighter}</span>
+              )}
               {f.opponent && (
                 <>
                   <span className="px-2 text-sm font-normal text-muted">vs.</span>
@@ -28,12 +35,18 @@ export function FightList({ fights }: { fights: FightRow[] }) {
               <p className="text-sm text-muted">{[f.discipline, f.weight_class].filter(Boolean).join(" · ")}</p>
             )}
           </div>
-          <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${RESULT_STYLE[f.result]}`}>
-            {FIGHT_RESULTS.find((r) => r.value === f.result)?.label}
-            {f.method && f.result !== "pendiente" && <span className="font-normal"> · {f.method}</span>}
-          </span>
+          <ResultBadge fight={f} />
         </li>
       ))}
     </ul>
+  );
+}
+
+export function ResultBadge({ fight }: { fight: Pick<FightRow, "result" | "method"> }) {
+  return (
+    <span className={`rounded-full px-2.5 py-0.5 text-sm font-semibold ${RESULT_STYLE[fight.result]}`}>
+      {FIGHT_RESULTS.find((r) => r.value === fight.result)?.label}
+      {fight.method && fight.result !== "pendiente" && <span className="font-normal"> · {fight.method}</span>}
+    </span>
   );
 }

@@ -113,6 +113,10 @@ export type FightRow = {
   weight_class: string | null;
   result: FightResult;
   method: string | null;
+  /** Perfil del peleador, si se ligó (opcional). */
+  profile_id: string | null;
+  /** Solo en consultas públicas: el perfil ligado si está publicado. */
+  profile?: { id: string } | null;
 };
 
 export type EventRow = {
@@ -151,8 +155,14 @@ export type VideoRow = {
   fought_on: string | null;
 };
 
+/** Perfil del sitio (tabla `coaches`): coach, peleador del gym o ambos. */
 export type CoachRow = {
   id: string;
+  is_coach: boolean;
+  is_fighter: boolean;
+  /** Títulos y campeonatos, uno por línea. */
+  achievements: string | null;
+  weight_class: string | null;
   full_name: string;
   nickname: string | null;
   title: string | null;
@@ -163,6 +173,12 @@ export type CoachRow = {
   training_info: string | null;
   phone: string | null;
   instagram: string | null;
+  /** Enlace completo https://www.facebook.com/… */
+  facebook: string | null;
+  /** Usuario sin @ */
+  tiktok: string | null;
+  /** Enlace completo https://www.youtube.com/… */
+  youtube: string | null;
   photo_path: string | null;
   position: number;
   published: boolean;
@@ -171,3 +187,18 @@ export type CoachRow = {
 };
 
 export type CoachWithVideos = CoachRow & { coach_videos: VideoRow[] };
+
+/** Pelea de un perfil en eventos del gym (historial del peleador). */
+export type ProfileFight = Omit<FightRow, "profile"> & {
+  events: { id: string; title: string; starts_at: string };
+};
+
+export type ProfileDetail = CoachWithVideos & { fights: ProfileFight[] };
+
+/** Lista de títulos (uno por línea) de un perfil. */
+export function achievementList(p: Pick<CoachRow, "achievements">): string[] {
+  return (p.achievements ?? "")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+}

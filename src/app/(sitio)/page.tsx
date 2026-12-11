@@ -5,11 +5,18 @@ import { primaryButtonClass, secondaryButtonClass } from "@/components/form";
 import { CoachCard } from "@/components/site/coach-card";
 import { EventCard } from "@/components/site/event-card";
 import { GYM_INSTAGRAM } from "@/components/site/info";
-import { getPublicCoaches, getPublicEvents } from "@/lib/site";
+import { getPublicCoaches, getPublicEvents, getPublicFighters } from "@/lib/site";
 
 export default async function HomePage() {
-  const [{ upcoming }, coaches] = await Promise.all([getPublicEvents(), getPublicCoaches()]);
+  const [{ upcoming }, coaches, fighters] = await Promise.all([
+    getPublicEvents(),
+    getPublicCoaches(),
+    getPublicFighters(),
+  ]);
   const next = upcoming[0];
+  // Destacar campeones (con títulos); si aún no hay, a los peleadores del gym.
+  const champions = fighters.filter((f) => f.achievements?.trim());
+  const featured = champions.length > 0 ? champions : fighters;
 
   return (
     <>
@@ -38,6 +45,20 @@ export default async function HomePage() {
               Ver los {upcoming.length} eventos próximos
             </Link>
           )}
+        </section>
+      )}
+
+      {featured.length > 0 && (
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl font-bold">{champions.length > 0 ? "Nuestros campeones" : "Nuestros peleadores"}</h2>
+          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+            {featured.slice(0, 3).map((f) => (
+              <CoachCard key={f.id} coach={f} as="fighter" />
+            ))}
+          </div>
+          <Link href="/peleadores" className="self-start text-sm text-muted underline hover:text-fg">
+            Ver a todos los peleadores
+          </Link>
         </section>
       )}
 

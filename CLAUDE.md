@@ -56,7 +56,7 @@ No guardar correos ni datos personales del dueño en el repositorio (es público
 - `audit_log`: tabla, registro, acción, quién, cuándo, cambios (antes → después)
 - `reminders`: member_id, medio (`whatsapp` | `correo`), tipo (`renovacion` | `bienvenida`), mensaje, días restantes al enviarlo, quién, cuándo
 - `events` (+ `event_fights`, `event_videos`): eventos de peleadores del gym para el sitio público — fecha, lugar, cartel, boletos, peleas (peleador en texto libre, rival, resultado), publicado
-- `coaches` (+ `coach_videos`): perfil público del coach, entrenamiento personalizado, WhatsApp/Instagram, foto, videos como enlaces de YouTube/Instagram, publicado
+- `coaches` (+ `coach_videos`): **perfiles** del sitio — coach, peleador del gym o ambos (`is_coach`, `is_fighter`); títulos, peso, récord, entrenamiento personalizado, WhatsApp y redes (Instagram, TikTok, Facebook, YouTube), foto, videos como enlaces (YouTube/Instagram/TikTok), publicado. `event_fights.profile_id` liga (opcional) una pelea al perfil del peleador
 
 El historial de pagos va en `memberships`; no se sobrescribe la fecha de vencimiento.
 

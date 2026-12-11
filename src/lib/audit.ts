@@ -38,6 +38,13 @@ const LABELS: Record<string, string> = {
   record: "Récord",
   bio: "Sobre el coach",
   personal_training: "Entrenamiento personalizado",
+  is_coach: "Coach",
+  facebook: "Facebook",
+  tiktok: "TikTok",
+  youtube: "YouTube",
+  is_fighter: "Peleador del gym",
+  achievements: "Títulos",
+  profile_id: "Perfil ligado",
   training_info: "Detalles del entrenamiento",
   instagram: "Instagram",
   photo_path: "Foto",
@@ -56,6 +63,7 @@ function formatValue(key: string, value: unknown): string {
   if (key.endsWith("_date") || key === "fought_on") return formatDate(String(value));
   if (key === "starts_at") return formatDateTime(String(value));
   if (key.endsWith("_path")) return "imagen";
+  if (key === "profile_id") return value ? "sí" : "no"; // el nombre ya aparece en "Peleador"
   if (key === "result") return FIGHT_RESULTS.find((r) => r.value === value)?.label ?? String(value);
   if (typeof value === "string" && value.length > 80) return `${value.slice(0, 80)}…`;
   if (key === "payment_method")

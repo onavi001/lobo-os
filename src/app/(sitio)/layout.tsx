@@ -9,10 +9,12 @@ export default function SiteLayout({ children }: LayoutProps<"/">) {
       <header className="sticky top-0 z-10 border-b border-line bg-bg/95 backdrop-blur">
         <nav className="mx-auto flex max-w-5xl items-center gap-1 px-3 py-2 sm:gap-4 sm:px-4">
           <Link href="/" className="mr-auto flex items-center gap-2 font-black tracking-wide">
-            <Image src="/logo.png" alt="" width={36} height={33} />
-            <span>LOBO MMA</span>
+            <Image src="/logo.png" alt="LOBO MMA" width={36} height={33} />
+            {/* En celular el nombre no cabe junto a los tres enlaces; el logo ya lo dice. */}
+            <span className="hidden sm:inline">LOBO MMA</span>
           </Link>
           <NavLink href="/eventos">Eventos</NavLink>
+          <NavLink href="/peleadores">Peleadores</NavLink>
           <NavLink href="/coaches">Coaches</NavLink>
           <a
             href={GYM_INSTAGRAM}

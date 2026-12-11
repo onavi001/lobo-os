@@ -44,7 +44,7 @@ async function EventDetail({ params }: { params: PageProps<"/staff/sitio/eventos
   if (error) throw error;
   if (!event) notFound();
 
-  const [auditRes, names] = await Promise.all([
+  const [auditRes, names, fightersRes] = await Promise.all([
     supabase
       .from("audit_log")
       .select("*")
@@ -53,8 +53,11 @@ async function EventDetail({ params }: { params: PageProps<"/staff/sitio/eventos
       .limit(30)
       .returns<AuditRow[]>(),
     getStaffNames(),
+    // Perfiles de peleadores para ligar cada pelea (incluye borradores: el staff los ve todos).
+    supabase.from("coaches").select("id, full_name").eq("is_fighter", true).order("full_name"),
   ]);
   if (auditRes.error) throw auditRes.error;
+  if (fightersRes.error) throw fightersRes.error;
 
   return (
     <>
@@ -74,7 +77,7 @@ async function EventDetail({ params }: { params: PageProps<"/staff/sitio/eventos
 
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-bold">Peleas del gym</h2>
-        <FightsEditor eventId={event.id} fights={event.event_fights} />
+        <FightsEditor eventId={event.id} fights={event.event_fights} fighters={fightersRes.data} />
       </section>
 
       <section className="flex flex-col gap-3">
